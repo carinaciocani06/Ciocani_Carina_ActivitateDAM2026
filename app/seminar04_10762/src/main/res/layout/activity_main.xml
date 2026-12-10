@@ -21,6 +21,27 @@
         android:onClick="deschideLista"
         android:text="@string/vezi_lista_de_carti" />
 
+<!--    CERINTA 3-->
+    <EditText
+        android:id="@+id/ET_cautare"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/titlul_cartii_cautate"/>
+
+    <Button
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:onClick="cautaCarte"
+        android:text="@string/cauta_carte_dupa_titlu"/>
+
+<!--    CERINTA 4-->
+    <Button
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:onClick="afiseazaDisponibile"
+        android:text="@string/carti_disponibile"/>
+
+<!--    CERINTA 4 - nr carti din bd-->
     <TextView
         android:id="@+id/TV_rezultat"
         android:layout_width="match_parent"
@@ -31,5 +52,7 @@
         android:layout_height="wrap_content"
         android:onClick="deschideImagini"
         android:text="@string/imagini_carti"/>
+
+
 
 </LinearLayout>

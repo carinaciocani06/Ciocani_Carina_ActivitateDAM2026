@@ -16,6 +16,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class ListaCarti extends AppCompatActivity {
 
@@ -24,6 +25,9 @@ public class ListaCarti extends AppCompatActivity {
     private int idModificat = 0;
     private CarteAdapter adapter = null;
     //private ArrayAdapter<Carte> adapter;
+
+    //CERINTA 2
+    private CarteDatabase database;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,6 +43,15 @@ public class ListaCarti extends AppCompatActivity {
         //lista = (ArrayList<Carte>) getIntent().getSerializableExtra("lista");
         lista = getIntent().getParcelableArrayListExtra("lista");
 
+        //CERINTA 2 - aducem cartile din bd in acelasi lv
+        database = CarteDatabase.getInstance(this);
+        List<Carte> cartiDinBD = database.carteDAO().getAllCarti();
+        for (Carte c : cartiDinBD) {
+            if (!existaInLista(c.getId())) { //ca sa nu apara de 2 ori
+                lista.add(c);
+            }
+        }
+
         ListView lvCarti = findViewById(R.id.LV_carti);
         //(seminarul 5, adapter predefinit)
         //adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, lista);
@@ -48,6 +61,7 @@ public class ListaCarti extends AppCompatActivity {
         adapter = new CarteAdapter(lista,getApplicationContext(),R.layout.adapter_personalizat);
         lvCarti.setAdapter(adapter);
 
+        //tot parte din bonus, dar exista de dinainte de bd
         lvCarti.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
@@ -59,15 +73,32 @@ public class ListaCarti extends AppCompatActivity {
             }
         });
 
+        //CERINTA 4 - apel delete din bd
         lvCarti.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
             @Override
             public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
+                Carte carteStearsa = lista.get(position);
+                database.carteDAO().delete(carteStearsa);
+
                 lista.remove(position);
                 adapter.notifyDataSetChanged();
+                Toast.makeText(ListaCarti.this, "Carte stearsa din BD: " + carteStearsa.getTitlu(), Toast.LENGTH_SHORT).show();
                 trimiteListaInapoi();
                 return true;
             }
         });
+
+        trimiteListaInapoi();
+    }
+
+    //CERINTA 2 - verif ca o carte din bd nu e deja in lista
+    private boolean existaInLista(int id) {
+        for (Carte c : lista) {
+            if (c.getId() == id) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -75,7 +106,12 @@ public class ListaCarti extends AppCompatActivity {
         super.onActivityResult(requestCode, resultCode, data);
         if(resultCode == RESULT_OK && data!=null) {
             if(requestCode == REQ_MODIFICA) {
-                lista.set(idModificat, data.getParcelableExtra("carte"));
+                Carte carteModificata = data.getParcelableExtra("carte");
+
+                //BONUS: apel update - modif obiect in bd
+                database.carteDAO().update(carteModificata);
+
+                lista.set(idModificat, carteModificata);
                 adapter.notifyDataSetChanged();
                 trimiteListaInapoi();
             }

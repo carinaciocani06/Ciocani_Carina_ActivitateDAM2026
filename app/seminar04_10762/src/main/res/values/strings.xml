@@ -18,4 +18,7 @@
     <string name="nicio_carte_adaugata_inca">Nicio carte adaugata inca</string>
     <string name="vezi_lista_de_carti">Vezi lista de carti</string>
     <string name="imagini_carti">Imagini carti</string>
+    <string name="titlul_cartii_cautate">Titlul cartii cautate</string>
+    <string name="cauta_carte_dupa_titlu">Cauta carte dupa titlu</string>
+    <string name="carti_disponibile">Carti disponibile</string>
 </resources>

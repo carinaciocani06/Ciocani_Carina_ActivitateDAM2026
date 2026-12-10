@@ -3,10 +3,23 @@ package ro.ase.dam.seminar04_10762;
 import android.os.Parcel;
 import android.os.Parcelable;
 
+import androidx.room.ColumnInfo;
+import androidx.room.Entity;
+import androidx.room.Ignore;
+import androidx.room.PrimaryKey;
+
 import java.io.Serializable;
 
+// CERINTA 0
+@Entity(tableName = "Carte")
 public class Carte implements Parcelable {
+    //CERINTA 0
+    @PrimaryKey(autoGenerate = true)
+    private int id;
+
     private char initiala = 'C';
+
+    @ColumnInfo(name = "titlu")
     private String titlu;
     private String autor;
     private int anAparitie;
@@ -21,7 +34,10 @@ public class Carte implements Parcelable {
         this.esteDisponibila = esteDisponibila;
     }
 
+    //CERINTA 0
+    @Ignore
     protected Carte(Parcel in) {
+        id = in.readInt(); //CERINTA 4/BONUS: citim id pt delete/update
         initiala = (char) in.readInt();
         titlu = in.readString();
         autor = in.readString();
@@ -32,6 +48,7 @@ public class Carte implements Parcelable {
 
     @Override
     public void writeToParcel(Parcel dest, int flags) {
+        dest.writeInt(id); // CERINTA 4 / BONUS: trimitem id intre activitati
         dest.writeInt((int) initiala);
         dest.writeString(titlu);
         dest.writeString(autor);
@@ -56,6 +73,15 @@ public class Carte implements Parcelable {
             return new Carte[size];
         }
     };
+
+    //CERINTA 0
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 
     public char getInitiala() {
         return initiala;

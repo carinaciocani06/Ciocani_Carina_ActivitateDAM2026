@@ -6,6 +6,7 @@ import android.view.View;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,6 +15,11 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 public class AdaugaCarte extends AppCompatActivity {
+    //CERINTA 1
+    private CarteDatabase database;
+
+    //BONUS
+    private Carte carteDeModificat = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,9 +32,14 @@ public class AdaugaCarte extends AppCompatActivity {
             return insets;
         });
 
+        //CERINTA 1
+        database = CarteDatabase.getInstance(this);
+
+        //parte din bonus, dar exista de dinainte
         Intent it=getIntent();
         if(it.hasExtra("carte")){
             Carte carte = it.getParcelableExtra("carte");
+            carteDeModificat = carte; //parte noua
             EditText titluET = findViewById(R.id.ET_titlu);
             EditText autorET = findViewById(R.id.ET_autor);
             Spinner anSP = findViewById(R.id.SP_an);
@@ -63,6 +74,16 @@ public class AdaugaCarte extends AppCompatActivity {
         boolean disponibila = cbDisponibila.isChecked();
 
         Carte carte = new Carte(titlu, autor, an, pret, disponibila);
+
+        if (carteDeModificat == null) {
+            //CERINTA 1: apel insert
+            long id = database.carteDAO().insertCarte(carte);
+            carte.setId((int) id);
+            Toast.makeText(this, "Carte salvata in BD cu id " + id, Toast.LENGTH_SHORT).show();
+        } else{
+            //BONUS: pastram id cartii orig (update ul efectiv se face in ListaCarti)
+            carte.setId(carteDeModificat.getId());
+        }
 
         //seminar 5 - cu serializable, nu parcelable
         /*Bundle bundle = new Bundle();
